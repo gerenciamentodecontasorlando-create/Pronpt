@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>WA Dental — Prontuário & Workflow</title>
+  <meta name="theme-color" content="#4aa3ff"/>
+
+  <style>
+    :root{
+      --bg: #f6fbff;
+      --bg2:#f2fff7;
+      --card: rgba(255,255,255,.72);
+      --card2: rgba(255,255,255,.58);
+      --stroke: rgba(15,23,42,.10);
+      --stroke2: rgba(74,163,255,.22);
+      --text:#0f172a;
+      --muted:#475569;
+      --muted2:#64748b;
+      --primary:#4aa3ff;
+      --primary2:#2f86ff;
+      --good:#16a34a;
+      --warn:#f59e0b;
+      --bad:#ef4444;
+      --shadow: 0 18px 50px rgba(15,23,42,.10);
+      --shadow2: 0 10px 30px rgba(47,134,255,.18);
+      --radius: 18px;
+      --radius2: 26px;
+      --mono: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      --sans: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial,"Noto Sans","Liberation Sans",sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% 0%, #ffffff 0%, var(--bg) 52%, #eaf6ff 100%),
+        radial-gradient(1200px 700px at 90% 20%, #ffffff 0%, var(--bg2) 55%, #e8fff2 100%);
+      overflow-x:hidden;
+    }
+
+    /* “glass” real */
+    .glass{
+      background: var(--card);
+      border: 1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: var(--radius2);
+    }
+    .glass.soft{
+      background: var(--card2);
+      border: 1px solid rgba(15,23,42,.08);
+      box-shadow: 0 12px 30px rgba(15,23,42,.08);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .app{
+      display:grid;
+      grid-template-columns: 360px 1fr;
+      gap: 16px;
+      padding: 16px;
+      max-width: 1300px;
+      margin: 0 auto;
+      min-height: 100%;
+    }
+
+    header.top{
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      padding: 14px 14px;
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+    }
+
+    .brand{
+      display:flex; align-items:center; gap: 12px; min-width:0;
+    }
+    .logo{
+      width:46px;height:46px;border-radius:16px;
+      background: linear-gradient(135deg, rgba(74,163,255,.22), rgba(255,255,255,.88));
+      border: 1px solid rgba(74,163,255,.26);
+      box-shadow: var(--shadow2);
+      display:grid; place-items:center;
+      flex:0 0 auto;
+    }
+    .brand h1{
+      margin:0;
+      font-size: 15px;
+      letter-spacing:.2px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    .brand small{
+      display:block; margin-top:3px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+
+    .waBadge{
+      display:flex; align-items:center; gap:10px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(74,163,255,.25);
+      background: rgba(243,250,255,.7);
+    }
+    .waText{font-family:var(--mono); font-weight:900; letter-spacing:.8px; color:#0b4aa8; font-size:13px}
+
+    .topActions{display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end}
+    .btn{
+      border: 1px solid rgba(74,163,255,.30);
+      background: linear-gradient(180deg, var(--primary), var(--primary2));
+      color:#fff;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 800;
+      cursor:pointer;
+      box-shadow: var(--shadow2);
+      transition: transform .06s ease, filter .2s ease;
+      user-select:none;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn:active{transform:scale(.99)}
+    .btn.secondary{
+      background: rgba(255,255,255,.72);
+      color:#0b4aa8;
+      box-shadow: 0 12px 24px rgba(15,23,42,.08);
+    }
+    .btn.ghost{
+      background: transparent;
+      color:#0b4aa8;
+      box-shadow:none;
+    }
+    .btn .dot{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.95)}
+    .btn.secondary .dot{background:rgba(74,163,255,.9)}
+
+    /* Sidebar */
+    aside{
+      padding: 14px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+      min-height: 540px;
+    }
+
+    .searchRow{
+      display:flex; gap:10px; align-items:center;
+    }
+    .input{
+      width:100%;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.85);
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 14px;
+      outline:none;
+    }
+    .input:focus{border-color: rgba(74,163,255,.55); box-shadow: 0 0 0 3px rgba(74,163,255,.14)}
+
+    .sideHead{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .sideHead b{font-size:13px; color:#0b4aa8; letter-spacing:.2px}
+    .pill{
+      font-size:12px;
+      color:#0b4aa8;
+      background: rgba(74,163,255,.12);
+      border: 1px solid rgba(74,163,255,.20);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight:800;
+    }
+
+    .patientList{
+      overflow:auto;
+      max-height: calc(100vh - 240px);
+      padding-right: 6px;
+    }
+    .card{
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,.08);
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 10px 18px rgba(15,23,42,.06);
+    }
+
+    .pItem{
+      display:flex;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(15,23,42,.06);
+      background: rgba(255,255,255,.75);
+      cursor:pointer;
+      margin-bottom: 10px;
+      transition: transform .05s ease, background .2s ease, border-color .2s ease;
+    }
+    .pItem:hover{background: rgba(243,250,255,.85); border-color: rgba(74,163,255,.24)}
+    .pItem.active{background: rgba(238,247,255,.95); border-color: rgba(74,163,255,.30)}
+    .avatar{
+      width:42px;height:42px;border-radius:14px;
+      background: linear-gradient(135deg, rgba(74,163,255,.20), rgba(22,163,74,.10));
+      border: 1px solid rgba(74,163,255,.18);
+      display:grid; place-items:center;
+      flex:0 0 auto;
+      font-weight:900;
+      color:#0b4aa8;
+      font-family: var(--mono);
+    }
+    .pMeta{min-width:0}
+    .pMeta .name{font-weight:900; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .pMeta .sub{font-size:12px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+    .tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:6px}
+    .tag{
+      font-size:11px;
+      border-radius:999px;
+      padding: 4px 8px;
+      border: 1px solid rgba(15,23,42,.10);
+      color: var(--muted2);
+      background: rgba(255,255,255,.70);
+      font-weight:700;
+    }
+
+    /* Main */
+    main{
+      padding: 14px;
+      min-height: 540px;
+      display:flex;
+      flex-direction:column;
+      gap: 12px;
+    }
+
+    .workspaceHead{
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      padding: 12px;
+    }
+    .workspaceHead .left{display:flex; flex-direction:column; gap:3px; min-width:0}
+    .workspaceHead .left b{font-size:14px; color:#0b4aa8}
+    .workspaceHead .left span{font-size:12px; color:var(--muted)}
+    .kpis{display:flex; gap:10px; flex-wrap:wrap}
+    .kpi{
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,.08);
+      background: rgba(255,255,255,.70);
+      min-width: 160px;
+    }
+    .kpi small{display:block; color:var(--muted); font-size:11px}
+    .kpi b{display:block; margin-top:3px; font-size:13px}
+    .kpi .money{font-family:var(--mono)}
+
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding: 10px;
+    }
+    .tab{
+      padding: 10px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(74,163,255,.25);
+      background: rgba(255,255,255,.72);
+      color:#0b4aa8;
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab.active{
+      background: linear-gradient(180deg, rgba(74,163,255,.20), rgba(47,134,255,.12));
+      border-color: rgba(74,163,255,.35);
+      box-shadow: 0 12px 22px rgba(47,134,255,.12);
+    }
+
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .block{
+      padding: 12px;
+    }
+    .block h3{
+      margin:0 0 10px 0;
+      font-size:13px;
+      color:#0b4aa8;
+      letter-spacing:.2px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .block h3 small{color:var(--muted); font-weight:700}
+
+    textarea{
+      width:100%;
+      min-height: 120px;
+      border: 1px solid rgba(15,23,42,.10);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline:none;
+      background: rgba(255,255,255,.86);
+      line-height: 1.55;
+      resize: vertical;
+    }
+    textarea:focus{border-color: rgba(74,163,255,.55); box-shadow: 0 0 0 3px rgba(74,163,255,.14)}
+
+    .row{
+      display:flex; gap:10px; flex-wrap:wrap;
+    }
+
+    .mini{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    table{
+      width:100%;
+      border-collapse:separate;
+      border-spacing:0 8px;
+      font-size: 13px;
+    }
+    td,th{padding:10px 10px; text-align:left}
+    thead th{color:var(--muted); font-size:12px}
+    tbody tr{
+      background: rgba(255,255,255,.75);
+      border: 1px solid rgba(15,23,42,.08);
+      box-shadow: 0 10px 18px rgba(15,23,42,.06);
+    }
+    tbody tr td:first-child{border-top-left-radius:14px;border-bottom-left-radius:14px}
+    tbody tr td:last-child{border-top-right-radius:14px;border-bottom-right-radius:14px}
+    .statusPill{
+      font-size:11px;
+      font-weight:900;
+      border-radius:999px;
+      padding: 5px 9px;
+      display:inline-flex; align-items:center; gap:6px;
+      border:1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.70);
+    }
+    .dotc{width:8px;height:8px;border-radius:99px}
+    .ok{background:rgba(22,163,74,.18);border-color:rgba(22,163,74,.25);color:#166534}
+    .ok .dotc{background:var(--good)}
+    .pend{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.24);color:#92400e}
+    .pend .dotc{background:var(--warn)}
+    .bad{background:rgba(239,68,68,.14);border-color:rgba(239,68,68,.22);color:#991b1b}
+    .bad .dotc{background:var(--bad)}
+
+    .timeline{
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .event{
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,.08);
+      background: rgba(255,255,255,.74);
+      box-shadow: 0 10px 18px rgba(15,23,42,.06);
+    }
+    .event .topline{
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      font-size:12px; color:var(--muted);
+    }
+    .event b{display:block; margin-top:6px; font-size:13px; color:#0b4aa8}
+    .event p{margin:6px 0 0 0; font-size:13px; color:var(--text); line-height:1.45; white-space:pre-wrap}
+
+    .thumbs{display:flex; gap:10px; flex-wrap:wrap}
+    .thumb{
+      width: 92px; height: 92px;
+      border-radius: 16px;
+      border: 1px solid rgba(74,163,255,.22);
+      background: rgba(255,255,255,.8);
+      overflow:hidden;
+      box-shadow: 0 10px 18px rgba(15,23,42,.06);
+      position:relative;
+    }
+    .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .thumb button{
+      position:absolute; top:7px; right:7px;
+      border: 1px solid rgba(74,163,255,.25);
+      background: rgba(255,255,255,.82);
+      color:#0b4aa8;
+      border-radius:999px;
+      padding: 6px 8px;
+      cursor:pointer;
+      font-weight:900;
+      box-shadow:none;
+    }
+
+    .footerStatus{
+      padding: 10px 12px;
+      display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap;
+      font-size: 12px; color:var(--muted);
+    }
+    .badge{
+      font-family:var(--mono);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(15,23,42,.10);
+      background: rgba(255,255,255,.70);
+      color:#0b4aa8;
+      font-weight:900;
+    }
+
+    /* Mobile */
+    @media (max-width: 980px){
+      .app{grid-template-columns: 1fr}
+      .patientList{max-height: 260px}
+      .grid2{grid-template-columns: 1fr}
+      header.top{position:static}
+    }
+
+    /* Impressão */
+    @media print{
+      body{background:#fff!important}
+      header.top, aside, .noPrint{display:none!important}
+      .app{display:block; padding: 0; max-width: 100%}
+      main{box-shadow:none!important; border:none!important; background:#fff!important}
+      .glass, .glass.soft{box-shadow:none!important; border:none!important; background:#fff!important; backdrop-filter:none!important}
+      textarea, .input{border:none!important; padding:0!important}
+      .thumb{width:120px;height:120px; box-shadow:none; border:1px solid #ddd}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+
+    <!-- TOP BAR -->
+    <header class="top glass">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <!-- Ícone dental minimalista -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M8.2 4.5c1.1-1 2.5-1.5 3.8-1.5s2.7.5 3.8 1.5c1.4 1.3 2 3.3 1.5 5.1l-1 3.7c-.5 1.9-1 6.2-2.9 6.2-1.3 0-1.5-2.1-1.9-3.7-.3-1.2-.6-2.1-1.5-2.1s-1.2.9-1.5 2.1c-.4 1.6-.6 3.7-1.9 3.7-1.9 0-2.4-4.3-2.9-6.2l-1-3.7c-.5-1.8.1-3.8 1.5-5.1Z" stroke="#0b4aa8" stroke-width="1.5" />
+            <path d="M18.8 6.2l.8-.8m0 2.8h-1.6m.8 2 .8.8" stroke="#4aa3ff" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <h1>WA Dental — Workflow Premium</h1>
+          <small>Prontuário • Procedimentos • Anexos • Orçamento • Backup offline</small>
+        </div>
+      </div>
+
+      <div class="topActions noPrint">
+        <button class="btn secondary" id="btnNewPatient"><span class="dot"></span>Novo paciente</button>
+        <button class="btn secondary" id="btnBackup"><span class="dot"></span>Backup</button>
+        <button class="btn secondary" id="btnRestore"><span class="dot"></span>Restaurar</button>
+        <button class="btn" id="btnPrint"><span class="dot"></span>Imprimir</button>
+      </div>
+
+      <div class="waBadge" title="WA — iniciais (canto superior direito)">
+        <span class="waText">WA</span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2l1.2 3.5L17 6.7l-3.2 2.2L14.9 13 12 10.9 9.1 13l1.1-4.1L7 6.7l3.8-1.2L12 2Z" stroke="#0b4aa8" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+    </header>
+
+    <!-- SIDEBAR -->
+    <aside class="glass">
+      <div class="sideHead">
+        <b>Pacientes</b>
+        <span class="pill" id="countPatients">0</span>
+      </div>
+
+      <div class="searchRow">
+        <input class="input" id="q" placeholder="Buscar por nome, telefone, etiqueta..." />
+      </div>
+
+      <div class="card">
+        <div class="mini">
+          💡 <b>Dica premium:</b> clique num paciente e use as abas:
+          <b>Atendimento</b> (SOAP), <b>Procedimentos</b>, <b>Anexos</b> e <b>Orçamento</b>.
+          Tudo salva no aparelho.
+        </div>
+      </div>
+
+      <div class="patientList" id="patientList"></div>
+
+      <div class="footerStatus glass soft">
+        <span>Modo: <b>Offline-first</b></span>
+        <span class="badge" id="dbStatus">DB: ok</span>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="glass">
+      <div class="workspaceHead glass soft">
+        <div class="left">
+          <b id="activeName">Selecione um paciente</b>
+          <span id="activeSub">Aqui vira um prontuário com cara de sistema — sem gambiarra.</span>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <small>Procedimentos</small>
+            <b id="kpiProc">—</b>
+          </div>
+          <div class="kpi">
+            <small>Total (R$)</small>
+            <b class="money" id="kpiMoney">—</b>
+          </div>
+          <div class="kpi">
+            <small>Último atendimento</small>
+            <b id="kpiLast">—</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabs glass soft noPrint" id="tabs">
+        <div class="tab active" data-tab="soap">Atendimento (SOAP)</div>
+        <div class="tab" data-tab="proc">Procedimentos</div>
+        <div class="tab" data-tab="files">Anexos</div>
+        <div class="tab" data-tab="budget">Orçamento</div>
+        <div class="tab" data-tab="history">Histórico</div>
+      </div>
+
+      <!-- SOAP -->
+      <section class="glass soft block" id="tab-soap">
+        <h3>
+          Atendimento do dia
+          <small>autosave inteligente • sem limite de texto</small>
+        </h3>
+
+        <div class="row">
+          <input class="input" id="visitDate" type="date"/>
+          <input class="input" id="complaint" placeholder="Queixa principal (ex.: dor ao mastigar no 36)" />
+        </div>
+
+        <div class="grid2">
+          <div class="glass soft block">
+            <h3>Subjetivo <small>o que o paciente relata</small></h3>
+            <textarea id="soapS" placeholder="Ex.: dor há 3 dias, piora com frio, sem febre…"></textarea>
+          </div>
+          <div class="glass soft block">
+            <h3>Objetivo <small>o que você observa/mede</small></h3>
+            <textarea id="soapO" placeholder="Ex.: teste térmico +, percussão +, edema ausente…"></textarea>
+          </div>
+          <div class="glass soft block">
+            <h3>Avaliação <small>hipóteses/diagnóstico</small></h3>
+            <textarea id="soapA" placeholder="Ex.: pulpite irreversível / necrose…"></textarea>
+          </div>
+          <div class="glass soft block">
+            <h3>Plano <small>conduta + retorno</small></h3>
+            <textarea id="soapP" placeholder="Ex.: abertura endodôntica, medicação intracanal, retorno em 7 dias…"></textarea>
+          </div>
+        </div>
+
+        <div class="row noPrint">
+          <button class="btn secondary" id="btnAddHistory"><span class="dot"></span>Salvar como evento no histórico</button>
+          <button class="btn" id="btnSaveAll"><span class="dot"></span>Salvar agora</button>
+        </div>
+
+        <div class="mini" id="saveHint">Autosave: aguardando…</div>
+      </section>
+
+      <!-- PROCEDIMENTOS -->
+      <section class="glass soft block" id="tab-proc" style="display:none">
+        <h3>Procedimentos <small>com valor, status e data</small></h3>
+
+        <div class="row noPrint">
+          <input class="input" id="procName" placeholder="Procedimento (ex.: Restauração em resina 11)" />
+          <input class="input" id="procValue" type="number" step="0.01" placeholder="Valor (R$)" />
+          <select class="input" id="procStatus">
+            <option value="pend">Pendente</option>
+            <option value="ok">Concluído</option>
+            <option value="bad">Cancelado</option>
+          </select>
+          <button class="btn" id="btnAddProc"><span class="dot"></span>Adicionar</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Procedimento</th>
+              <th>Valor</th>
+              <th>Status</th>
+              <th class="noPrint">Ação</th>
+            </tr>
+          </thead>
+          <tbody id="procTable"></tbody>
+        </table>
+      </section>
+
+      <!-- ANEXOS -->
+      <section class="glass soft block" id="tab-files" style="display:none">
+        <h3>Anexos <small>fotos/arquivos do caso (salvo no aparelho)</small></h3>
+
+        <div class="row noPrint">
+          <button class="btn secondary" id="btnPickFiles"><span class="dot"></span>Adicionar fotos</button>
+          <button class="btn secondary" id="btnClearFiles"><span class="dot"></span>Limpar anexos</button>
+          <input id="fileInput" type="file" accept="image/*" multiple style="display:none"/>
+        </div>
+
+        <div class="thumbs" id="thumbs"></div>
+        <div class="mini">* Dica: imagens muito grandes podem pesar. O sistema comprime automaticamente.</div>
+      </section>
+
+      <!-- ORÇAMENTO -->
+      <section class="glass soft block" id="tab-budget" style="display:none">
+        <h3>Orçamento <small>monta e imprime bonito</small></h3>
+
+        <div class="grid2">
+          <div class="glass soft block">
+            <h3>Dados do cliente <small>usa o cadastro</small></h3>
+            <div class="row">
+              <input class="input" id="budName" placeholder="Nome" />
+              <input class="input" id="budPhone" placeholder="Telefone" />
+            </div>
+            <textarea id="budObs" placeholder="Observações (ex.: condições, prazos, garantia, retorno…)"></textarea>
+          </div>
+
+          <div class="glass soft block">
+            <h3>Itens do orçamento <small>vem dos procedimentos</small></h3>
+            <div class="mini">Você pode editar o texto livremente antes de imprimir.</div>
+            <textarea id="budItems" placeholder="Itens…"></textarea>
+          </div>
+        </div>
+
+        <div class="row noPrint">
+          <button class="btn secondary" id="btnFillBudget"><span class="dot"></span>Puxar do prontuário</button>
+          <button class="btn" onclick="window.print()"><span class="dot"></span>Imprimir</button>
+        </div>
+      </section>
+
+      <!-- HISTÓRICO -->
+      <section class="glass soft block" id="tab-history" style="display:none">
+        <h3>Histórico <small>linha do tempo do paciente</small></h3>
+
+        <div class="row noPrint">
+          <input class="input" id="histTitle" placeholder="Título do evento (ex.: Retorno, Urgência, Ajuste oclusal)" />
+          <button class="btn" id="btnAddCustomHistory"><span class="dot"></span>Adicionar evento</button>
+        </div>
+
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <div class="footerStatus glass soft">
+        <span id="footLeft">Selecione um paciente para começar.</span>
+        <span class="badge" id="footRight">Autosave</span>
+      </div>
+    </main>
+
+  </div>
+
+<script>
+/* =========================================================
+   WA Dental — HTML premium (IndexedDB)
+   ========================================================= */
+
+const $ = (id)=>document.getElementById(id);
+const fmtBR = (iso)=>{
+  if(!iso) return "—";
+  const [y,m,d]=iso.split("-").map(Number);
+  const dt = new Date(y,m-1,d);
+  return dt.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit",year:"numeric"});
+};
+const todayISO = ()=>{
+  const d=new Date();
+  const y=d.getFullYear(), m=String(d.getMonth()+1).padStart(2,"0"), dd=String(d.getDate()).padStart(2,"0");
+  return `${y}-${m}-${dd}`;
+};
+const money = (n)=> (Number(n||0)).toFixed(2).replace(".",",");
+
+$("visitDate").value = todayISO();
+
+/* ============ IndexedDB ============ */
+const DB_NAME="wa_dental_db";
+const DB_VER=1;
+const STORE="patients";
+
+function openDB(){
+  return new Promise((resolve,reject)=>{
+    const req=indexedDB.open(DB_NAME,DB_VER);
+    req.onupgradeneeded=(e)=>{
+      const db=e.target.result;
+      const st=db.createObjectStore(STORE,{keyPath:"id"});
+      st.createIndex("name","name",{unique:false});
+      st.createIndex("updatedAt","updatedAt",{unique:false});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function dbPut(obj){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readwrite");
+    tx.objectStore(STORE).put(obj);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+async function dbGet(id){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readonly");
+    const req=tx.objectStore(STORE).get(id);
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function dbGetAll(){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readonly");
+    const req=tx.objectStore(STORE).getAll();
+    req.onsuccess=()=>resolve(req.result||[]);
+    req.onerror=()=>reject(req.error);
+  });
+}
+async function dbDel(id){
+  const db=await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(STORE,"readwrite");
+    tx.objectStore(STORE).delete(id);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error);
+  });
+}
+
+/* ============ App State ============ */
+let patients=[];
+let activeId=null;
+let active=null;
+let autosaveTimer=null;
+
+function setFoot(msg, badge){
+  $("footLeft").textContent = msg || "";
+  if(badge) $("footRight").textContent = badge;
+}
+function setSaveHint(msg){
+  $("saveHint").textContent = msg || "";
+  $("footRight").textContent = msg ? msg.replace("Autosave: ","") : "Autosave";
+}
+function initials(name){
+  const parts=(name||"").trim().split(/\s+/).filter(Boolean);
+  if(parts.length===0) return "WA";
+  const a=parts[0][0]||"W";
+  const b=parts[parts.length-1][0]||"A";
+  return (a+b).toUpperCase();
+}
+function clean(str){ return (str||"").toString().trim(); }
+function uid(){ return "p_"+Math.random().toString(16).slice(2)+Date.now().toString(16); }
+
+/* ============ Seed (só pra ficar bonito na primeira vez) ============ */
+async function seedIfEmpty(){
+  const all=await dbGetAll();
+  if(all.length>0) return;
+
+  const demo = {
+    id: uid(),
+    name: "Paciente Demonstração",
+    phone: "(91) 99999-9999",
+    tags: ["Revisão","Endo","RX"],
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    soap: { date: todayISO(), complaint:"Dor ao mastigar no 36", S:"Relata dor há 3 dias.", O:"Percussão + no 36.", A:"Suspeita pulpite/necrose.", P:"Avaliar endo e retorno." },
+    procedures: [
+      {id: uid(), date: todayISO(), name:"Consulta + avaliação", value:120, status:"ok"}
+    ],
+    files: [],
+    history: [
+      {id: uid(), when: Date.now(), title:"Primeiro contato", text:"Paciente orientado e agendado para avaliação."}
+    ]
+  };
+  await dbPut(demo);
+}
+
+/* ============ Render patients list ============ */
+function renderList(filter=""){
+  const q = filter.toLowerCase().trim();
+  const wrap = $("patientList");
+  wrap.innerHTML="";
+
+  const list = patients
+    .slice()
+    .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))
+    .filter(p=>{
+      if(!q) return true;
+      const hay = `${p.name||""} ${p.phone||""} ${(p.tags||[]).join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    });
+
+  $("countPatients").textContent = String(patients.length);
+
+  if(list.length===0){
+    const d=document.createElement("div");
+    d.className="card";
+    d.innerHTML = `<b style="color:#0b4aa8">Nada encontrado</b><div class="mini" style="margin-top:6px">Tente outro termo ou crie um novo paciente.</div>`;
+    wrap.appendChild(d);
+    return;
+  }
+
+  list.forEach(p=>{
+    const el=document.createElement("div");
+    el.className="pItem"+(p.id===activeId?" active":"");
+    el.innerHTML = `
+      <div class="avatar">${initials(p.name)}</div>
+      <div class="pMeta">
+        <div class="name">${p.name || "Sem nome"}</div>
+        <div class="sub">${p.phone || "Sem telefone"} • ${p.procedures?.length||0} procedimento(s)</div>
+        <div class="tags">
+          ${(p.tags||[]).slice(0,4).map(t=>`<span class="tag">${t}</span>`).join("")}
+        </div>
+      </div>
+    `;
+    el.onclick=()=>selectPatient(p.id);
+    wrap.appendChild(el);
+  });
+}
+
+/* ============ Tabs ============ */
+function setTab(name){
+  document.querySelectorAll(".tab").forEach(t=>{
+    t.classList.toggle("active", t.dataset.tab===name);
+  });
+  ["soap","proc","files","budget","history"].forEach(k=>{
+    const sec = document.getElementById("tab-"+k);
+    sec.style.display = (k===name) ? "" : "none";
+  });
+}
+document.getElementById("tabs").addEventListener("click",(e)=>{
+  const t=e.target.closest(".tab");
+  if(!t) return;
+  setTab(t.dataset.tab);
+});
+
+/* ============ Select patient ============ */
+async function selectPatient(id){
+  activeId=id;
+  active = await dbGet(id);
+  if(!active) return;
+
+  $("activeName").textContent = active.name || "Paciente";
+  $("activeSub").textContent  = `${active.phone || "Sem telefone"} • ID: ${active.id}`;
+
+  // SOAP
+  const s=active.soap || {};
+  $("visitDate").value = s.date || todayISO();
+  $("complaint").value = s.complaint || "";
+  $("soapS").value = s.S || "";
+  $("soapO").value = s.O || "";
+  $("soapA").value = s.A || "";
+  $("soapP").value = s.P || "";
+
+  // Procedures
+  renderProcedures();
+
+  // Files
+  renderFiles();
+
+  // History
+  renderHistory();
+
+  // Budget
+  $("budName").value = active.name || "";
+  $("budPhone").value = active.phone || "";
+  $("budObs").value = "";
+
+  computeKPIs();
+  renderList($("q").value||"");
+  setFoot(`Prontuário aberto: ${active.name}`, "Autosave");
+  setSaveHint("Autosave: pronto ✅");
+}
+
+function computeKPIs(){
+  if(!active){
+    $("kpiProc").textContent="—";
+    $("kpiMoney").textContent="—";
+    $("kpiLast").textContent="—";
+    return;
+  }
+  const procs = active.procedures || [];
+  const total = procs.reduce((acc,p)=> acc + (Number(p.value)||0), 0);
+  $("kpiProc").textContent = String(procs.length);
+  $("kpiMoney").textContent = money(total);
+  const last = active.soap?.date || (procs[0]?.date) || null;
+  $("kpiLast").textContent = last ? fmtBR(last) : "—";
+}
+
+/* ============ Autosave ============ */
+function scheduleSave(){
+  if(!active) return;
+  setSaveHint("Autosave: digitando…");
+  clearTimeout(autosaveTimer);
+  autosaveTimer=setTimeout(saveAll, 450);
+}
+["complaint","soapS","soapO","soapA","soapP","visitDate"].forEach(id=>{
+  $(id).addEventListener("input", scheduleSave);
+  $(id).addEventListener("change", scheduleSave);
+});
+
+async function saveAll(){
+  if(!active) return;
+
+  active.soap = {
+    date: $("visitDate").value || todayISO(),
+    complaint: clean($("complaint").value),
+    S: $("soapS").value || "",
+    O: $("soapO").value || "",
+    A: $("soapA").value || "",
+    P: $("soapP").value || ""
+  };
+
+  active.updatedAt = Date.now();
+  await dbPut(active);
+
+  setSaveHint("Autosave: salvo ✅");
+  setFoot(`Salvo: ${active.name} • ${new Date().toLocaleTimeString("pt-BR")}`, "Salvo");
+  computeKPIs();
+  patients = await dbGetAll();
+  renderList($("q").value||"");
+}
+
+$("btnSaveAll").addEventListener("click", saveAll);
+
+/* ============ History ============ */
+function renderHistory(){
+  const wrap=$("timeline");
+  wrap.innerHTML="";
+  const hist=(active?.history||[]).slice().sort((a,b)=>(b.when||0)-(a.when||0));
+  if(hist.length===0){
+    wrap.innerHTML = `<div class="card"><b style="color:#0b4aa8">Sem histórico</b><div class="mini" style="margin-top:6px">Salve atendimentos como evento para montar uma linha do tempo.</div></div>`;
+    return;
+  }
+  hist.forEach(ev=>{
+    const d=document.createElement("div");
+    d.className="event";
+    d.innerHTML = `
+      <div class="topline">
+        <span>${new Date(ev.when).toLocaleString("pt-BR")}</span>
+        <span class="noPrint"><button class="btn ghost" data-del="${ev.id}">Remover</button></span>
+      </div>
+      <b>${ev.title || "Evento"}</b>
+      <p>${ev.text || ""}</p>
+    `;
+    d.querySelector("[data-del]")?.addEventListener("click", async ()=>{
+      active.history = (active.history||[]).filter(x=>x.id!==ev.id);
+      await saveAll();
+      renderHistory();
+    });
+    wrap.appendChild(d);
+  });
+}
+
+$("btnAddHistory").addEventListener("click", async ()=>{
+  if(!active) return alert("Selecione um paciente.");
+  const title = `Atendimento — ${fmtBR($("visitDate").value || todayISO())}`;
+  const text =
+`Queixa: ${clean($("complaint").value) || "—"}
+
+S: ${$("soapS").value || "—"}
+
+O: ${$("soapO").value || "—"}
+
+A: ${$("soapA").value || "—"}
+
+P: ${$("soapP").value || "—"}`.trim();
+
+  active.history = active.history || [];
+  active.history.push({id: uid(), when: Date.now(), title, text});
+  await saveAll();
+  setTab("history");
+  renderHistory();
+});
+
+$("btnAddCustomHistory").addEventListener("click", async ()=>{
+  if(!active) return alert("Selecione um paciente.");
+  const title = clean($("histTitle").value);
+  if(!title) return alert("Digite um título pro evento.");
+  active.history = active.history || [];
+  active.history.push({id: uid(), when: Date.now(), title, text:""});
+  $("histTitle").value="";
+  await saveAll();
+  renderHistory();
+});
+
+/* ============ Procedures ============ */
+function statusBadge(st){
+  if(st==="ok") return `<span class="statusPill ok"><span class="dotc"></span>Concluído</span>`;
+  if(st==="bad") return `<span class="statusPill bad"><span class="dotc"></span>Cancelado</span>`;
+  return `<span class="statusPill pend"><span class="dotc"></span>Pendente</span>`;
+}
+function renderProcedures(){
+  const tbody=$("procTable");
+  tbody.innerHTML="";
+  const procs=(active?.procedures||[]).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  if(procs.length===0){
+    tbody.innerHTML = `<tr><td colspan="5" style="color:#64748b">Sem procedimentos ainda.</td></tr>`;
+    return;
+  }
+  procs.forEach(p=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML = `
+      <td>${fmtBR(p.date || todayISO())}</td>
+      <td><b style="color:#0b4aa8">${p.name || "Procedimento"}</b></td>
+      <td class="money">${money(p.value||0)}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td class="noPrint"><button class="btn secondary" data-del="${p.id}">Remover</button></td>
+    `;
+    tr.querySelector("[data-del]")?.addEventListener("click", async ()=>{
+      active.procedures = (active.procedures||[]).filter(x=>x.id!==p.id);
+      await saveAll();
+      renderProcedures();
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+$("btnAddProc").addEventListener("click", async ()=>{
+  if(!active) return alert("Selecione um paciente.");
+  const name=clean($("procName").value);
+  const value=Number($("procValue").value||0);
+  const status=$("procStatus").value;
+  if(!name) return alert("Digite o procedimento.");
+  active.procedures = active.procedures || [];
+  active.procedures.push({id:uid(), date: todayISO(), name, value, status});
+  $("procName").value=""; $("procValue").value="";
+  await saveAll();
+  renderProcedures();
+});
+
+/* ============ Files (compress) ============ */
+function renderFiles(){
+  const wrap=$("thumbs");
+  wrap.innerHTML="";
+  const files=active?.files || [];
+  if(files.length===0){
+    wrap.innerHTML = `<div class="card"><b style="color:#0b4aa8">Sem anexos</b><div class="mini" style="margin-top:6px">Adicione fotos clínicas para acompanhar evolução.</div></div>`;
+    return;
+  }
+  files.forEach((f,idx)=>{
+    const d=document.createElement("div");
+    d.className="thumb";
+    d.innerHTML = `<img src="${f.dataUrl}" alt="foto ${idx+1}"><button title="Remover">x</button>`;
+    d.querySelector("button").onclick = async (e)=>{
+      e.stopPropagation();
+      active.files.splice(idx,1);
+      await saveAll();
+      renderFiles();
+    };
+    wrap.appendChild(d);
+  });
+}
+
+function fileToDataURL(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result);
+    r.onerror=reject;
+    r.readAsDataURL(file);
+  });
+}
+async function compressImage(dataUrl, maxW=1400, quality=0.82){
+  return new Promise((resolve)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const ratio=img.width/img.height;
+      let w=img.width, h=img.height;
+      if(w>maxW){ w=maxW; h=Math.round(w/ratio); }
+      const c=document.createElement("canvas");
+      c.width=w; c.height=h;
+      const ctx=c.getContext("2d");
+      ctx.drawImage(img,0,0,w,h);
+      resolve(c.toDataURL("image/jpeg", quality));
+    };
+    img.onerror=()=>resolve(dataUrl);
+    img.src=dataUrl;
+  });
+}
+
+$("btnPickFiles").addEventListener("click", ()=>{
+  if(!active) return alert("Selecione um paciente.");
+  $("fileInput").click();
+});
+$("fileInput").addEventListener("change", async (e)=>{
+  if(!active) return;
+  const arr=Array.from(e.target.files||[]);
+  if(arr.length===0) return;
+
+  active.files = active.files || [];
+  for(const file of arr){
+    const dataUrl=await fileToDataURL(file);
+    const compressed=await compressImage(dataUrl, 1400, 0.82);
+    active.files.push({dataUrl: compressed, name:file.name, addedAt: Date.now()});
+  }
+  await saveAll();
+  renderFiles();
+  e.target.value="";
+});
+$("btnClearFiles").addEventListener("click", async ()=>{
+  if(!active) return alert("Selecione um paciente.");
+  active.files=[];
+  await saveAll();
+  renderFiles();
+});
+
+/* ============ Budget ============ */
+$("btnFillBudget").addEventListener("click", ()=>{
+  if(!active) return alert("Selecione um paciente.");
+  const procs=(active.procedures||[]);
+  const lines = procs.map(p=>{
+    const st = p.status==="ok" ? "Concluído" : (p.status==="bad" ? "Cancelado" : "Pendente");
+    return `${fmtBR(p.date)} — ${p.name} — R$ ${money(p.value)} — ${st}`;
+  });
+  const total = procs.reduce((a,p)=>a+(Number(p.value)||0),0);
+  $("budItems").value = (lines.join("\n") + (lines.length?`\n\nTOTAL: R$ ${money(total)}`:"")).trim();
+});
+
+/* ============ Create patient ============ */
+$("btnNewPatient").addEventListener("click", async ()=>{
+  const name = prompt("Nome do paciente:");
+  if(!name) return;
+  const phone = prompt("Telefone (opcional):") || "";
+  const tagsRaw = prompt("Etiquetas (separadas por vírgula) — ex.: Endo, RX, Urgência") || "";
+  const tags = tagsRaw.split(",").map(s=>s.trim()).filter(Boolean);
+
+  const obj = {
+    id: uid(),
+    name: name.trim(),
+    phone: phone.trim(),
+    tags,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    soap: { date: todayISO(), complaint:"", S:"", O:"", A:"", P:"" },
+    procedures: [],
+    files: [],
+    history: []
+  };
+  await dbPut(obj);
+  patients = await dbGetAll();
+  renderList($("q").value||"");
+  await selectPatient(obj.id);
+});
+
+/* ============ Search ============ */
+$("q").addEventListener("input", ()=>renderList($("q").value||""));
+
+/* ============ Backup / Restore ============ */
+async function exportBackup(){
+  const all = await dbGetAll();
+  const payload = { app:"WA Dental", exportedAt:new Date().toISOString(), patients: all };
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;
+  a.download=`wa-dental-backup-${todayISO()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  setFoot("Backup exportado ✅", "Backup");
+}
+async function importBackup(file){
+  const text = await file.text();
+  const data = JSON.parse(text);
+  if(!data || !Array.isArray(data.patients)) throw new Error("Backup inválido.");
+  for(const p of data.patients){
+    if(p && p.id) await dbPut(p);
+  }
+  patients = await dbGetAll();
+  renderList($("q").value||"");
+  setFoot("Backup restaurado ✅", "Restore");
+}
+
+$("btnBackup").addEventListener("click", exportBackup);
+$("btnRestore").addEventListener("click", ()=>{
+  const inp=document.createElement("input");
+  inp.type="file";
+  inp.accept="application/json";
+  inp.onchange=async ()=>{
+    try{
+      if(inp.files && inp.files[0]) await importBackup(inp.files[0]);
+    }catch(err){
+      alert("Erro ao restaurar: "+err.message);
+    }
+  };
+  inp.click();
+});
+
+$("btnPrint").addEventListener("click", ()=>{
+  if(!active) return alert("Selecione um paciente.");
+  window.print();
+});
+
+/* ============ Init ============ */
+(async function init(){
+  try{
+    await openDB();
+    $("dbStatus").textContent="DB: ok";
+  }catch(e){
+    $("dbStatus").textContent="DB: erro";
+  }
+
+  await seedIfEmpty();
+  patients = await dbGetAll();
+  renderList("");
+
+  // auto-seleciona o primeiro pra dar sensação de “sistema vivo”
+  if(patients.length){
+    await selectPatient(patients.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0].id);
+  }
+  setFoot("Pronto. Isso aqui já é base de produto premium.", "Online");
+})();
+</script>
+</body>
+</html>
